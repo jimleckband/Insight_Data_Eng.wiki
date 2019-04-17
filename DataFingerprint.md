@@ -14,7 +14,9 @@ However, the Data Warehouse is not able to keep up with what it is being asked t
 
 This problem has always been an issue with single server data warehouses. At some point in a growing business, the physical parameters of the computing environment just can't handle the load. Solutions that can be tried are scaling by beefing up the database server (vertical scaling), or putting the database into a cluster to share the load (horizontal scaling). However, OWBS was interesting in broadening the scope of their business.
 
-### 
+### RDBMS/NoSQL Hybrid
 
-The relational model that fit OWBS's traditional data warehouse so well might not be the best fit for OWBS's future. For instance, OWBS wants to incorporate a social media component among their users - a NoSQL graph database might be best for that. They also want a way to efficiently store, retrieve, and analyze semi-structured data like box scores and the fictional news stories that add a rich experience to their game. A NoSQL data lake is an ideal solution for that problem.
+The relational model that fit OWBS's traditional data warehouse so well might not be the best fit for OWBS's future. For instance, OWBS wants to incorporate a social media component among their users - a NoSQL graph database might be best for that. They also want a way to efficiently store, retrieve, and analyze semi-structured data like box scores and the fictional news stories that add a rich experience to their game. A NoSQL data lake is an ideal solution for that problem. 
+
+OWBS has determined that they will move their warehouse to a data lake in S3. Data will be converted into CSV files and put into appropriate partitions in OWBS's S3 bucket. Due to the size of the warehouse and the time it will take to extend/develop their analytical 
 
