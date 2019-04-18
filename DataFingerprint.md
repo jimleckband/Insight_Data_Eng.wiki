@@ -16,7 +16,16 @@ This problem has always been an issue with single server data warehouses. At som
 
 ### RDBMS/NoSQL Hybrid
 
-The relational model that fit OWBS's traditional data warehouse so well might not be the best fit for OWBS's future. For instance, OWBS wants to incorporate a social media component among their users - a NoSQL graph database might be best for that. They also want a way to efficiently store, retrieve, and analyze semi-structured data like box scores and the fictional news stories that add a rich experience to their game. A NoSQL data lake is an ideal solution for that problem. 
+The relational model that fit OWBS's traditional data warehouse so well might not be the best fit for OWBS's future. For instance, OWBS wants to incorporate a social media component among their users - a NoSQL graph database might be best for that. They also want a way to efficiently store, retrieve, and analyze semi-structured data like box scores and the fictional news stories that add a rich experience to their game. A NoSQL document store is an ideal solution for that problem. Encompassing all of these disparate data stores in a data lake is an attractive solution.
 
-OWBS has determined that they will move their warehouse to a data lake in S3. Data will be converted into CSV files and put into appropriate partitions in OWBS's S3 bucket. Due to the size of the warehouse and the time it will take to extend/develop their analytical 
+To create their data lake, OWBS has determined that they will migrate their warehouse to Amazon S3. In the future, their old warehouse data can then be extended with their new products. Warehouse table data will be converted into CSV files and put into appropriate partitions in OWBS's S3 bucket. 
+
+Due to the size of the warehouse and the time it will take to extend/develop their analytical environment to the new system, a "live" migration model has been adopted. While data continually loads into the MySQL database, this new data as well as older data is copied into S3.
+
+### Why Is It Different?
+
+During this time, OWBS developers are re-developing their reports, dashboards, etc. to use the S3 data lake. However, the developers sometimes find differences when comparing reports from the S3 data lake to the same reports taken on the MySQL database. Since they are in the midst of developing there could be bugs in their report. Equally likely is that the underlying data could be different and the report definition is correct. 
+
+To save developer time and ensure the project's success, OWBS needs to know when or if the data is different between the two stores.
+
 
