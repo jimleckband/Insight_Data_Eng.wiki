@@ -24,9 +24,9 @@ Due to the size of the warehouse and the time it will take to extend/develop the
 
 ### Why Is It Different?
 
-During this time, OWBS developers are re-developing their reports, dashboards, etc. to use the S3 data lake. However, the developers sometimes find differences when comparing reports from the S3 data lake to the same reports taken on the MySQL database. Since they are in the midst of developing there could be bugs in their report. Another possibility is that the underlying data could be different and the report definition is correct. 
+During this time, OWBS developers are re-developing their reports, dashboards, etc. to use the S3 data lake. However, the developers sometimes find differences when comparing reports from the S3 data lake to the same reports taken on the MySQL database. Since they are in the midst of developing, there could be bugs in their report. Another possibility is that the underlying data could be different and the report definition is correct. 
 
-To save developer time and ensure the project's success, OWBS needs to know when or if the data are different between the two stores. DataFingerprint performs this function - and then resolves it.
+To save developer time and ensure the project's success, OWBS needs to know when or if the data are different between the two stores. DataFingerprint performs this function - and then resolves the differing data behind the scenes.
 
 ## The Data "Fingerprint"
 
@@ -36,15 +36,16 @@ The straightforward way to determine if data are inconsistent between two reposi
 
 ### Row Counts
 
-Some ETL processes employ row counts to determine if a load was successful. This technique is valid when used immediately after data movement. However, if the source database can be modified afterwards - which is possible if the data warehouse is still being used in production during a migration - then a single row's update has put the databases out of sync, but the row counts would be the same.
+Some ETL processes employ row counts to determine if a load was successful. This technique is valid when used immediately after data movement. However, if the source database can be modified afterwards - which is possible if the data warehouse is still being used in production during a migration - then a single row's update has put the databases out of sync, but the row counts would be the same. 
 
 ### The Fingerprint
 
 The parameters of the solution I wanted to implement were:
 * Change had to be captured at the individual data item level - change in a field in a row of table.
 * The solution had to be computationally inexpensive
-* The solution had to be flexible in execution - preferably with queues that can be managed easily
+* The solution had to be flexible in execution - preferably with queues that can be managed and distributed easily
 * Resolution of the discrepancies is easily attained
 * Detection and resolution are independent - again, with queues to turn off if needed
+
 
 
