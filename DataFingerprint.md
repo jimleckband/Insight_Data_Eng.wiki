@@ -44,8 +44,17 @@ The parameters of the solution I wanted to implement were:
 * Change had to be captured at the individual data item level - change in a field in a row of table.
 * The solution had to be computationally inexpensive
 * The solution had to be flexible in execution - preferably with queues that can be managed and distributed easily
-* Resolution of the discrepancies is easily attained
+* Resolution of the discrepancies is simple
 * Detection and resolution are independent - again, with queues to turn off if needed
+
+As I was brainstorming on how to go about this solution, I concluded I needed the simplicity of row counts, where a single number can be used for comparisons. But I also required the rigor of individual data item change capture. Research into possibilities quickly showed that the concept of the "checksum" was ideal. The basic idea of checksumming used in transmission error detection and cryptography is to generate a unique string (usually binary) for the data in question where the chance of a differing piece of data having the same checksum is extremely small.
+
+By extending the concept of the checksum to database tables and their subsets, I can then generate a unique digital representation of **all** the data in the table or subset. More importantly, this representation is small and reproducible as long as the underlying data is the same - wherever it is. In many ways, this is like a fingerprint - a small, unique identifier of one person. Hence - DataFingerprint.
+
+## The DataFingerprint Algorithm
+
+The scheme I used to implement the DataFingerprint algorithm was as follows below and follows closely to that described by Periscope Data in their blog [post](https://www.periscopedata.com/blog/hashing-tables-to-ensure-consistency-in-postgres-redshift-and-mysql).
+
 
 
 
