@@ -53,7 +53,18 @@ By extending the concept of the checksum to database tables and their subsets, I
 
 ## The DataFingerprint Algorithm
 
-The scheme I used to implement the DataFingerprint algorithm was as follows below and follows closely to that described by Periscope Data in their blog [post](https://www.periscopedata.com/blog/hashing-tables-to-ensure-consistency-in-postgres-redshift-and-mysql).
+The scheme I used to implement the DataFingerprint algorithm follows closely to that described by Periscope Data in their blog [post](https://www.periscopedata.com/blog/hashing-tables-to-ensure-consistency-in-postgres-redshift-and-mysql). 
+
+For a table (or a subset of a table such as a partition) take the following steps:
+1. Checksum each field in a table's row
+2. Concatenate all of the data in a row to one string.
+3. Take the checksum of this row using a built-in checksum function such as md5 that can be found on most major RDBMS's and OS's.
+4. Now, with this checksum (in hexadecimal notation) break it into 4 equal chunks
+5. Convert each chunk to an unsigned long integer.
+6. For all the rows, sum up the integer chunks.
+7. Now concatenate these four sums to produce the data fingerprint - a single number.
+
+
 
 
 
