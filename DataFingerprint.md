@@ -74,9 +74,10 @@ I have not calculated the probability that two differing pieces of data once the
 
 While taking a DataFingerprint is computationally less expensive than comparing data between two disparate data stores (like MySQL and S3), it still has to visit each byte of the data and compute a function. For a large data store constantly monitoring will incur an overhead on systems that are being fingerprinted.
 
-If monitoring and fingerprinting is done in an independent and asynchronous manner (as described below) then there will be time lags between the times the data is rendered inconsistent (i.e. via an update statement), the times the data is fingerprinted, and the times they are resolved. These can be minimized, but one of the design principles of DataFingerprint is that these three procedures are independent. 
+If monitoring and fingerprinting is done in an independent and asynchronous manner (as described below) then there will be time lags between the times the data is rendered inconsistent (i.e. via an update statement), the times the data is fingerprinted, and the times they are resolved. These can be minimized, but one of the design principles of DataFingerprint is that these three procedures are independent.
 
+Another limitation of the algorithm is that it restricts consistency checks to data that are schematically the same between data stores. A table in the RDBMS corresponds in a field-to-field manner to a similar structure in the target database or data store. In other words, aggregration and transformations with other data can render the comparisons moot. 
 
-
+## Detection and Resolution
 
 
