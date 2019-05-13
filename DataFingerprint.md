@@ -28,7 +28,7 @@ During this time, OWBS developers are re-developing their reports, dashboards, e
 
 To save developer time and ensure the project's success, OWBS needs to know when or if the data are different between the two stores. DataFingerprint performs this function - and then resolves the differing data behind the scenes.
 
-## The Data "Fingerprint"
+## Consistency and The Data "Fingerprint"
 
 ### Row-By-Row
 
@@ -80,4 +80,9 @@ Another limitation of the algorithm is that it restricts consistency checks to d
 
 ## Detection and Resolution
 
+An algorithm is important - but putting it into action to resolve problems is also needed. In this section I explain the selection of [Apache Airflow](https://airflow.apache.org/) (or just "Airflow") as the optimal choice for rapid development and deployment and that met the needs of the DataFingerprint project.
+
+### Airflow
+
+Airflow was initially started by Airbnb developers but was an open source project from the beginning. Airflow combines ETL-as-code functionality with directed acyclic graphs (DAGs) to allow the creation of robust and dynamic pipelines. Airflow is not intended as a real-time stream processor like Kafka or Spark. Rather its value is in the simplicity of constructing, viewing, and monitoring data pipelines either in batch/interval or event driven situations. 
 
