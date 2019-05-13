@@ -100,7 +100,13 @@ One of the selling points in choosing Airflow is the plentiful array of structur
 
 One of the main goals of the project was to construct a robust method of detecting and resolving data inconsistencies that did both functions independent of each other. This was so that the time scales and issues involved with one don't conflict with the other. The way I decided to implement this was by using queues for the fingerprinting and resolving DAGs. In this way the fingerprinting queue keeps a list of the next pieces of data (in our case, partitions) to fingerprint and the resolving queue keeps a list of the next pieces of data to move between MySQL and S3.
 
-In usual operations of the data warehouse migration, a new day's data will create a new partition in the MySQL database. This operation will then add that day to the resolving queue which will then pick it up to move to the S3 store (and create a Redshift Spectrum external table partition for it). At the end of the DAG, the day is then put into the fingerprinting queue to store the fingerprints for the data in each store. Currently, the fingerprints are stored in the MySQL database - but they could be stored anywhere that is convenient. 
+In usual operations of the data warehouse migration, a new day's data will create a new partition in the MySQL database. This operation will then add that day to the resolving queue which will then pick it up to move to the S3 store (and create a Redshift Spectrum external table partition for it). At the end of the DAG, the day is then put at the start of the fingerprinting queue to create the fingerprints for the data in each store. Currently, the fingerprints are stored in the MySQL database - but they could be stored anywhere that is convenient.
+
+The fingerprint queue either takes a recent migrated data partition (since they are added at the front of the queue) or the stalest fingerprinted partition if there are no recent migrations. A fingerprint SQL statement is run on both systems and compared. If equal, then the fingerprints are stored and the DAG exits. If the fingerprints are different, then the partition is added to the data resolving/migration queue.
+
+Currently, the fingerprinting and resolving DAGs are run using scheduled polling - the DAGs wake at the coded interval or time and performs the code through the end (or skips to the end if the decision node says to skip). Alternatively, Airflow has a "sensor" capability where the first node in the DAG "pokes" if a condition is met. The difference is that if the poke returns negative, there does not need to be a decision node later in the DAG to determine to terminate or not. In my case, I could have implemented a sensor to determine whether the migration queue had a partition to move. Essentially, a sensor is a gatekeeper to whether the DAG runs or not - whereas a scheduled DAG runs from the beginning to the end in normal operation.
+
+### Parallelization
 
 
 
