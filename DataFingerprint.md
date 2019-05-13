@@ -86,3 +86,8 @@ An algorithm is important - but putting it into action to resolve problems is al
 
 Airflow was initially started by Airbnb developers but was an open source project from the beginning. Airflow combines ETL-as-code functionality with directed acyclic graphs (DAGs) to allow the creation of robust and dynamic pipelines. Airflow is not intended as a real-time stream processor like Kafka or Spark. Rather its value is in the simplicity of constructing, viewing, and monitoring data pipelines either in batch/interval or event driven situations. 
 
+### Pipeline as Code
+
+While there is a GUI to display DAGs and monitor their execution status and history, the DAGs themselves are the core of Airflow and are written as Python modules. These modules are deployed to the Airflow cluster and are discovered and compiled by Airflow. The scheduling (like unix cron jobs) and event handling are all done in definition of the DAGs as well. 
+
+The interface to the data sources are connectors. These can be to databases (MySQL, Postgres, Redshift etc.) or to other sources such as S3 or even html data. The connectors are part of the Airflow source bundle and their configuration details such as IPs and connection/users are handled in the GUI. The DAG code uses these user-named connectors in the Python code to build the pipeline.
