@@ -88,6 +88,19 @@ Airflow was initially started by Airbnb developers but was an open source projec
 
 ### Pipeline as Code
 
-While there is a GUI to display DAGs and monitor their execution status and history, the DAGs themselves are the core of Airflow and are written as Python modules. These modules are deployed to the Airflow cluster and are discovered and compiled by Airflow. The scheduling (like unix cron jobs) and event handling are all done in definition of the DAGs as well. 
+While there is a GUI to display DAGs and monitor their execution status and history, the DAGs themselves are the core of Airflow and are written as Python modules. These modules are deployed to the Airflow cluster and are discovered and compiled by the Airflow engines. The scheduling (like unix cron jobs) and event handling are all done in definition of the DAGs as well. 
 
-The interface to the data sources are connectors. These can be to databases (MySQL, Postgres, Redshift etc.) or to other sources such as S3 or even html data. The connectors are part of the Airflow source bundle and their configuration details such as IPs and connection/users are handled in the GUI. The DAG code uses these user-named connectors in the Python code to build the pipeline.
+The interface to the data sources are termed connectors. These can be to databases (MySQL, Postgres, Redshift etc.) or to other sources such as S3 or even html data. The connector code is part of the Airflow source distribution. Their configuration details such as IPs and connection/users are handled in the GUI. The DAG code uses these user named connectors in the Python code to access the data for the pipeline.
+
+The code in the DAGs can reference database apis to do standard CRUD statements to obtain and manipulate data. Any retrieved data can be intermediately stored in Python data structures for further manipulation. Finally, the data can be moved on to the next destination.
+
+One of the selling points in choosing Airflow is the plentiful array of structures to manipulate the pipeline. The nodes of the DAG can be decision nodes or parallelized compute nodes that can be performed at the same time by worker servers controlled by a master. The decision nodes direct the flow of the pipeline if conditions are or are not met.
+
+### Asynchronicity
+
+One of the main goals of the project was to construct a robust method of detecting and resolving data inconsistencies that did both functions independent of each other. This was so that the time scales and issues involved with one don't conflict with the other. The way I decided to implement this was by using queues for the fingerprinting and resolving DAGs. In this way the fingerprinting queue keeps a list of the next pieces of data (in our case, partitions) to fingerprint and the resolving queue keeps a list of the next pieces of data to move between MySQL and S3.
+
+In usual operations of the data warehouse migration, a new day's data will create a new partition in the MySQL database. This operation will then add that day to the resolving queue which will then pick it up to move to the S3 store (and create a Redshift Spectrum external table partition for it). At the end of the DAG, the day is then put into the fingerprinting queue to store the fingerprints for the data in each store. Currently, the fingerprints are stored in the MySQL database - but they could be stored anywhere that is convenient. 
+
+
+
