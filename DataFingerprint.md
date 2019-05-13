@@ -61,8 +61,12 @@ For a table (or a subset of a table such as a partition) take the following step
 3. Take the checksum of this row using a built-in checksum function such as md5 that can be found on most major RDBMS's and OS's.
 4. Now, with this checksum (in hexadecimal notation) break it into 4 equal chunks
 5. Convert each chunk to an unsigned long integer.
-6. For all the rows, sum up the integer chunks.
-7. Now concatenate these four sums to produce the data fingerprint - a single number.
+6. For all the rows, sum up the integer chunks into 4 sums.
+7. Now concatenate these 4 sums to produce the data fingerprint - a single number.
+
+### Pros and Cons of the DataFingerprint Algorithm
+
+####Pros
 
 
 
