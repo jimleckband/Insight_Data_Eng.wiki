@@ -42,7 +42,7 @@ Some ETL processes employ row counts to determine if a load was successful. This
 
 The parameters of the solution I wanted to implement were:
 * Change had to be captured at the individual data item level - change in a field in a row of table.
-* The solution had to be computationally inexpensive
+* The solution had to be relatively computationally inexpensive
 * The solution had to be flexible in execution - preferably with queues that can be managed and distributed easily
 * Resolution of the discrepancies is simple
 * Detection and resolution are independent - again, with queues to turn off if needed
@@ -64,10 +64,17 @@ For a table (or a subset of a table such as a partition) take the following step
 6. For all the rows, sum up the integer chunks into 4 sums.
 7. Now concatenate these 4 sums to produce the data fingerprint - a single number.
 
-### Pros and Cons of the DataFingerprint Algorithm
+### Advantages of the DataFingerprint Algorithm
 
-####Pros
+The DataFingerprint algorithm meets the criteria that I outlined above for a candidate solution. It is flexible, computationally inexpensive compared to row-by-row comparison and easy to understand and deploy. The md5 algorithm is widely implemented on database systems as well as OS's.
 
+I have not calculated the probability that two differing pieces of data once they have been run through the 7 step process above (checksumming, concatenating, checksumming, and summing!) can come up with the same fingerprint, but it has to be negligently small from first principles. Furthermore, the consequences of a "collision" (the term-of-art for this occurrence) are that the data are re-loaded to the target data store, a slight overhead for the ease of DataFingerprint.
+
+### Disadvantages of the DataFingerprint Algorithm
+
+While taking a DataFingerprint is computationally less expensive than comparing data between two disparate data stores (like MySQL and S3), it still has to visit each byte of the data and compute a function. For a large data store constantly monitoring will incur an overhead on systems that are being fingerprinted.
+
+If monitoring and fingerprinting is done in an independent and asynchronous manner (as described below) then there will be time lags between the times the data is rendered inconsistent (i.e. via an update statement), the times the data is fingerprinted, and the times they are resolved. These can be minimized, but one of the design principles of DataFingerprint is that these three procedures are independent. 
 
 
 
